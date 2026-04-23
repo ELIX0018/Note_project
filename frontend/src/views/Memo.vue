@@ -359,7 +359,7 @@ const getTimeProgress = (memo) => {
     const remaining = startTime.diff(now, 'minute')
     const progress = Math.max(0, Math.min(100, (1 - remaining / Math.max(total, 60)) * 100))
     return Math.round(progress)
-  } else if (now.isBetween(startTime, endTime)) {
+  } else if (now.isAfter(startTime) && now.isBefore(endTime)) {
     const total = endTime.diff(startTime, 'minute')
     const elapsed = now.diff(startTime, 'minute')
     const progress = Math.max(0, Math.min(100, (elapsed / Math.max(total, 60)) * 100))
