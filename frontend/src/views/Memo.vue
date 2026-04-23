@@ -30,9 +30,9 @@
         </el-button>
       </div>
 
-      <div class="memo-stats" v-if="urgentCount > 0">
+      <div class="memo-stats" v-if="nearbyCount > 0">
         <el-alert
-          :title="`您有 ${urgentCount} 个紧急事件即将开始！`"
+          :title="`您有 ${nearbyCount} 个事件即将在1小时内开始！`"
           type="warning"
           show-icon
           :closable="false"
@@ -51,7 +51,7 @@
           :key="memo.id"
           class="memo-card"
           :class="{
-            'is-urgent': isUrgent(memo),
+            'is-time-nearby': isTimeNearby(memo),
             'is-assigned': memo.is_assigned
           }"
         >
@@ -79,7 +79,9 @@
             <div class="card-info">
               <div class="info-item">
                 <el-icon><Timer /></el-icon>
-                <span>{{ formatDate(memo.start_time) }} - {{ formatDate(memo.end_time) }}</span>
+                <span :class="{ 'time-nearby': isTimeNearby(memo) }">
+                  {{ formatDate(memo.start_time) }} - {{ formatDate(memo.end_time) }}
+                </span>
               </div>
               <div class="info-item">
                 <el-icon><Collection /></el-icon>
@@ -99,7 +101,7 @@
           <div class="card-footer">
             <el-progress
               :percentage="getTimeProgress(memo)"
-              :status="isUrgent(memo) ? 'exception' : 'success'"
+              :status="isTimeNearby(memo) ? 'exception' : 'success'"
               :stroke-width="4"
             ></el-progress>
           </div>
@@ -324,15 +326,15 @@ const assignRules = {
   ]
 }
 
-const urgentCount = computed(() => {
-  return memos.value.filter(memo => isUrgent(memo)).length
+const nearbyCount = computed(() => {
+  return memos.value.filter(memo => isTimeNearby(memo)).length
 })
 
-const isUrgent = (memo) => {
+const isTimeNearby = (memo) => {
   const now = dayjs()
   const startTime = dayjs(memo.start_time)
   const diffMinutes = startTime.diff(now, 'minute')
-  return diffMinutes > 0 && diffMinutes <= 60 && memo.urgency !== '低'
+  return diffMinutes > 0 && diffMinutes <= 60
 }
 
 const getUrgencyType = (urgency) => {
@@ -618,9 +620,14 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
-.memo-card.is-urgent {
+.memo-card.is-time-nearby {
   border-color: #f56c6c;
   animation: pulse 2s infinite;
+}
+
+.time-nearby {
+  color: #f56c6c;
+  font-weight: 600;
 }
 
 .memo-card.is-assigned {
